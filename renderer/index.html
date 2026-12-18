@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#191917">
+  <meta name="theme-color" content="#141416">
   <title>Afterimage &#8212; Music Visualizer</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -31,95 +31,91 @@
 
   <header class="masthead interface">
     <div class="wordmark"><span class="brand-mark" aria-hidden="true">a<span>i</span></span>afterimage</div>
-    <span class="masthead-note">An instrument for seeing sound.</span>
-    <span class="edition">SOUND &#8594; VISION</span>
+    <div class="window-tools">
+      <div class="spotify-connect" id="spotify-connect">
+        <button id="btn-spotify" class="text-btn" title="Connect Spotify to show what's playing and control playback (doesn't send audio; playback control needs Premium)">Connect Spotify</button>
+        <div class="spotify-track" id="spotify-track" hidden>
+          <div class="spotify-track-info">
+            <span class="spotify-track-title" id="spotify-track-title"></span>
+            <span class="spotify-track-artist" id="spotify-track-artist"></span>
+          </div>
+          <div class="spotify-progress" id="spotify-progress" role="progressbar" aria-label="Track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="spotify-progress-fill" id="spotify-progress-fill"></div>
+          </div>
+          <div class="spotify-times">
+            <span id="spotify-elapsed">0:00</span>
+            <span id="spotify-duration">0:00</span>
+          </div>
+          <div class="spotify-controls" id="spotify-controls">
+            <button id="btn-spotify-prev" class="spotify-ctrl-btn" title="Previous track" aria-label="Previous track">&#9198;</button>
+            <button id="btn-spotify-playpause" class="spotify-ctrl-btn" title="Play/pause on Spotify" aria-label="Play or pause">&#9208;</button>
+            <button id="btn-spotify-next" class="spotify-ctrl-btn" title="Next track" aria-label="Next track">&#9197;</button>
+          </div>
+        </div>
+      </div>
+      <button class="tool" id="btn-hide-dock" title="Hide controls (H)" aria-label="Hide controls">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10 5.2 12 5c6 0 10 7 10 7a20 20 0 0 1-3 4M6 6C3.5 8 2 12 2 12s4 7 10 7c2 0 3.5-.5 5-1.5M10 10a3 3 0 0 0 4 4"/></svg>
+        <span>Hide controls</span><kbd>H</kbd>
+      </button>
+      <button class="tool" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </div>
   </header>
-
-  <section class="stage-caption interface" aria-label="Current visualization">
-    <span class="eyebrow">NOW ON DISPLAY</span>
-    <h1><span id="stage-number">01</span><span id="stage-name">Bars</span></h1>
-    <p id="stage-description">A rotating skyline of sound.</p>
-  </section>
-  <aside class="input-guide interface" id="input-guide">
-    <span class="guide-mark" aria-hidden="true">&#8601;</span>
-    <p>Start with a sound.</p>
-    <span>Choose System, Mic, or drop a file.<br>Play something you love.</span>
-  </aside>
 
   <div id="dock-zone">
     <section id="dock" data-hidden="false" aria-label="Visualizer controls">
-      <div class="console-top">
-        <span class="eyebrow"><i class="pilot" aria-hidden="true"></i> VISUAL ENGINE</span>
-        <span class="console-hint">Select a form <span aria-hidden="true">/</span> keys 1&#8211;9</span>
-        <button class="text-btn" id="btn-hide-dock" title="Hide controls (H)">Hide panel <kbd>H</kbd></button>
+      <div class="stage-info">
+        <h1><span id="stage-number">01</span><span id="stage-name">Bars</span></h1>
+        <p id="stage-description">Rotating spectrum</p>
+        <div class="signal-cell">
+          <span id="section-tag" class="section-tag"></span>
+          <div id="dock-spectrum" aria-hidden="true"></div>
+          <div class="status" id="status-wrap" role="status">
+            <span id="status-dot" class="dot"></span><span id="status">Select a source or drop an audio file</span>
+          </div>
+        </div>
       </div>
 
       <nav class="preset-bank" aria-label="Visualizers">
-        <button class="preset" data-preset="bars" data-label="Bars" data-description="Rotating spectrum" aria-pressed="true" title="Bars (1)"><span class="preset-number">01</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30V20m8 13V12m8 24V5m8 28V12m8 18V20"/><ellipse cx="24" cy="32" rx="19" ry="7"/></svg><span class="preset-name">Bars</span><span class="preset-description">Rotating spectrum</span></button>
-<button class="preset" data-preset="orb" data-label="Orb" data-description="Flowing membrane" aria-pressed="false" title="Orb (2)"><span class="preset-number">02</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24C7 10 17 7 24 8S41 10 40 24 32 40 24 40 7 38 7 24Z"/><path d="M10 23q14-15 28 0M10 28q14 12 28 0M24 9q-12 16 0 30M24 9q12 16 0 30"/></svg><span class="preset-name">Orb</span><span class="preset-description">Flowing membrane</span></button>
-<button class="preset" data-preset="particles" data-label="Particles" data-description="Orbiting cloud" aria-pressed="false" title="Particles (3)"><span class="preset-number">03</span><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="19" ry="10" transform="rotate(-30 24 24)"/><ellipse cx="24" cy="24" rx="10" ry="19" transform="rotate(-30 24 24)"/><circle cx="24" cy="24" r="2"/></svg><span class="preset-name">Particles</span><span class="preset-description">Orbiting cloud</span></button>
-<button class="preset" data-preset="random" data-label="Morphing Forms" data-description="Evolving geometry" aria-pressed="false" title="Morphing Forms (4)"><span class="preset-number">04</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 18 29-33 5 15-34Z"/><circle cx="24" cy="24" r="15"/></svg><span class="preset-name">Morphing Forms</span><span class="preset-description">Evolving geometry</span></button>
-<button class="preset" data-preset="speaker" data-label="Neon Wormhole" data-description="Through the throat" aria-pressed="false" title="Neon Wormhole (5)"><span class="preset-number">05</span><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="19" ry="17"/><ellipse cx="25" cy="24" rx="13" ry="12"/><ellipse cx="27" cy="24" rx="7" ry="7"/><circle cx="29" cy="24" r="2"/></svg><span class="preset-name">Neon Wormhole</span><span class="preset-description">Through the throat</span></button>
-<button class="preset" data-preset="exc3" data-label="EXC3 Motion" data-description="Kinetic typography" aria-pressed="false" title="EXC3 Motion (6)"><span class="preset-number">06</span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 24h16M24 16v16M14 14l20 20" stroke="currentColor" stroke-width="1.8"/></svg><span class="preset-name">EXC3 Motion</span><span class="preset-description">Kinetic typography</span></button>
-<button class="preset" data-preset="impulse" data-label="Bass Impulse" data-description="Physics-punched shards" aria-pressed="false" title="Bass Impulse (7)"><span class="preset-number">07</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v9M24 33v9M6 24h9M33 24h9M13 13l6 6M29 29l6 6M35 13l-6 6M19 29l-6 6"/><circle cx="24" cy="24" r="6"/></svg><span class="preset-name">Bass Impulse</span><span class="preset-description">Physics-punched shards</span></button>
-<button class="preset" data-preset="custom" data-label="Live Shader" data-description="Write your own GLSL" aria-pressed="false" title="Live Shader (8)"><span class="preset-number">08</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 15 8 24l10 9M30 15l10 9-10 9M27 12l-6 24"/></svg><span class="preset-name">Live Shader</span><span class="preset-description">Write your own GLSL</span></button>
-<button class="preset" data-preset="aura" data-label="Album Aura" data-description="Colors from the cover art" aria-pressed="false" title="Album Aura (9)"><span class="preset-number">09</span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="16" stroke-dasharray="3 4"/></svg><span class="preset-name">Album Aura</span><span class="preset-description">Colors from the cover art</span></button>
+        <button class="preset" data-preset="bars" data-label="Bars" data-description="Rotating spectrum" aria-pressed="true" title="Bars (1)"><span class="preset-number" aria-hidden="true">01</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Bars</span></button>
+        <button class="preset" data-preset="orb" data-label="Orb" data-description="Flowing membrane" aria-pressed="false" title="Orb (2)"><span class="preset-number" aria-hidden="true">02</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Orb</span></button>
+        <button class="preset" data-preset="particles" data-label="Particles" data-description="Orbiting cloud" aria-pressed="false" title="Particles (3)"><span class="preset-number" aria-hidden="true">03</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Particles</span></button>
+        <button class="preset" data-preset="random" data-label="Morphing Forms" data-description="Evolving geometry" aria-pressed="false" title="Morphing Forms (4)"><span class="preset-number" aria-hidden="true">04</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Morphing Forms</span></button>
+        <button class="preset" data-preset="speaker" data-label="Neon Wormhole" data-description="Pulsing tunnel" aria-pressed="false" title="Neon Wormhole (5)"><span class="preset-number" aria-hidden="true">05</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Neon Wormhole</span></button>
+        <button class="preset" data-preset="exc3" data-label="EXC3 Motion" data-description="Kinetic typography" aria-pressed="false" title="EXC3 Motion (6)"><span class="preset-number" aria-hidden="true">06</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">EXC3 Motion</span></button>
+        <button class="preset" data-preset="impulse" data-label="Bass Impulse" data-description="Beat-driven shards" aria-pressed="false" title="Bass Impulse (7)"><span class="preset-number" aria-hidden="true">07</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Bass Impulse</span></button>
+        <button class="preset" data-preset="custom" data-label="Live Shader" data-description="Write your own GLSL" aria-pressed="false" title="Live Shader (8)"><span class="preset-number" aria-hidden="true">08</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Live Shader</span></button>
+        <button class="preset" data-preset="aura" data-label="Album Aura" data-description="Colors from the cover art" aria-pressed="false" title="Album Aura (9)"><span class="preset-number" aria-hidden="true">09</span><canvas width="300" height="132" aria-hidden="true"></canvas><span class="preset-name">Album Aura</span></button>
       </nav>
 
       <div class="dock-body">
         <section class="control-cell input-cell" aria-label="Audio input">
           <div class="input-head">
-            <span class="eyebrow">01 / INPUT</span>
+            <span class="eyebrow">Audio source</span>
             <button id="btn-play-pause" class="panel-play-btn" title="Pause playback (Space)" aria-label="Play or pause" hidden>
               <span id="play-icon">&#9208;</span> <span id="play-label">PAUSE</span>
             </button>
           </div>
           <div class="seg" id="source-seg" role="group" aria-label="Audio source">
-            <button id="btn-system-audio" class="seg-btn active" data-src="system" aria-pressed="true">System <span aria-hidden="true">&#8599;</span></button>
-            <button id="btn-mic" class="seg-btn" data-src="mic" aria-pressed="false">Mic <span aria-hidden="true">&#9675;</span></button>
-            <button id="btn-file" class="seg-btn" data-src="file" aria-pressed="false">File <span aria-hidden="true">&#8862;</span></button>
+            <button id="btn-system-audio" class="seg-btn active" data-src="system" aria-pressed="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4 0v-4"/></svg>System</button>
+            <button id="btn-mic" class="seg-btn" data-src="mic" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg>Mic</button>
+            <button id="btn-file" class="seg-btn" data-src="file" aria-pressed="false"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19V5h8l2 3h10v11z"/></svg>File</button>
           </div>
           <input type="file" id="audio-file-input" accept="audio/*" hidden>
-          <div class="spotify-connect" id="spotify-connect">
-            <button id="btn-spotify" class="text-btn" title="Connect Spotify to show what's playing and control playback (doesn't send audio; playback control needs Premium)">Connect Spotify</button>
-            <div class="spotify-track" id="spotify-track" hidden>
-              <div class="spotify-track-info">
-                <span class="spotify-track-title" id="spotify-track-title"></span>
-                <span class="spotify-track-artist" id="spotify-track-artist"></span>
-              </div>
-              <div class="spotify-progress" id="spotify-progress" role="progressbar" aria-label="Track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                <div class="spotify-progress-fill" id="spotify-progress-fill"></div>
-              </div>
-              <div class="spotify-times">
-                <span id="spotify-elapsed">0:00</span>
-                <span id="spotify-duration">0:00</span>
-              </div>
-              <div class="spotify-controls" id="spotify-controls">
-                <button id="btn-spotify-prev" class="spotify-ctrl-btn" title="Previous track" aria-label="Previous track">&#9198;</button>
-                <button id="btn-spotify-playpause" class="spotify-ctrl-btn" title="Play/pause on Spotify" aria-label="Play or pause">&#9208;</button>
-                <button id="btn-spotify-next" class="spotify-ctrl-btn" title="Next track" aria-label="Next track">&#9197;</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="control-cell signal-cell" aria-label="Audio signal">
-          <div class="signal-heading"><span class="eyebrow">SIGNAL <span id="section-tag" class="section-tag"></span></span><span class="meter-label">LOW &#9472; HIGH</span></div>
-          <div id="dock-spectrum" aria-hidden="true"></div>
-          <div class="status" id="status-wrap" role="status"><span id="status-dot" class="dot"></span><span id="status">Choose an audio source</span></div>
         </section>
 
         <section class="control-cell slider" id="sens-wrap">
-          <label class="eyebrow" for="sensitivity">02 / SENSITIVITY</label>
+          <label class="eyebrow" for="sensitivity">Sensitivity</label>
           <div class="slider-line"><input id="sensitivity" type="range" min="0.1" max="4" step="0.05" value="1.0"><output class="slider-val" id="sens-val" for="sensitivity">1.0&#215;</output></div>
-          <div class="range-labels"><span>Subtle</span><span>Intense</span></div>
+
         </section>
 
         <section class="control-cell color-cell">
-          <span class="eyebrow">03 / PALETTE</span>
+          <span class="eyebrow">Palette</span>
           <div class="menu" id="theme-menu">
             <button class="menu-trigger" id="theme-trigger" aria-haspopup="menu" aria-controls="theme-pop" aria-expanded="false">
-              <span class="swatch" id="theme-swatch"></span><span id="theme-value">Neon</span><span class="caret" aria-hidden="true">&#8963;</span>
+              <span class="swatch" id="theme-swatch"></span><span id="theme-value">Neon</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
             </button>
             <div class="menu-pop menu-pop--grid" id="theme-pop" role="menu" aria-label="Color palette" hidden><button class="theme-chip" role="menuitemradio" data-value="neon"   style="--c-a:#7300ff;--c-b:#00bfff">Neon</button>
             <button class="theme-chip" role="menuitemradio" data-value="fire"   style="--c-a:#ff1400;--c-b:#ffbf00">Fire</button>
@@ -134,11 +130,11 @@
         </section>
 
         <section class="control-cell finish-cell" aria-label="Display options">
-          <span class="eyebrow">04 / FINISH</span>
+          <span class="eyebrow">Display &amp; capture</span>
           <div class="finish-buttons">
-            <button class="icon-btn active" id="btn-retro" title="Retro CRT look (R)" aria-pressed="true"><span class="switch-light" aria-hidden="true"></span>CRT</button>
-            <button class="icon-btn compact" id="btn-record" title="Record this session to video" aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span>REC</button>
-            <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">&#9974;</button>
+            <button class="icon-btn active" id="btn-retro" title="Retro CRT look (R)" aria-pressed="true"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v13H3zM7 9h10M7 13h10"/></svg>CRT</button>
+            <button class="icon-btn compact" id="btn-record" title="Record this session to video" aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span>Record</button>
+
           </div>
         </section>
       </div>
@@ -147,7 +143,7 @@
           <span class="eyebrow">LIVE SHADER &#8212; fragment (GLSL ES 1.00)</span>
           <span class="shader-hint">Ctrl+Enter to apply</span>
         </div>
-        <textarea id="shader-source" spellcheck="false" wrap="off"></textarea>
+        <textarea aria-label="Fragment shader" id="shader-source" spellcheck="false" wrap="off"></textarea>
         <div class="shader-panel-foot">
           <button class="text-btn" id="btn-shader-apply">Apply shader</button>
           <button class="text-btn" id="btn-shader-reset">Reset to default</button>
@@ -155,7 +151,7 @@
           <button class="text-btn" id="btn-shader-save">Save</button>
           <div class="menu" id="shader-library-menu">
             <button class="menu-trigger shader-library-trigger" id="shader-library-trigger" aria-haspopup="menu" aria-controls="shader-library-pop" aria-expanded="false">
-              Library<span id="shader-library-count" class="shader-library-count"></span><span class="caret" aria-hidden="true">&#8963;</span>
+              Library<span id="shader-library-count" class="shader-library-count"></span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
             </button>
             <div class="menu-pop shader-library-pop" id="shader-library-pop" role="menu" aria-label="Saved shaders" hidden>
               <input type="text" id="shader-library-search" class="shader-library-search" placeholder="Search saved shaders&#8230;">
@@ -165,11 +161,10 @@
           <span id="shader-error" role="status"></span>
         </div>
       </section>
-      <footer class="console-footer"><span>AFTERIMAGE <span class="footer-slash">/</span> MUSIC VISUALIZER</span><span>Made to disappear. <kbd>H</kbd> hide &#183; <kbd>F</kbd> fullscreen</span></footer>
       <!-- Kept for the existing menu controller and keyboard shortcuts. -->
       <div id="viz-menu" hidden><button id="viz-trigger" aria-expanded="false"><span id="viz-value">Bars</span></button><div id="viz-pop" role="menu" hidden><button role="menuitemradio" data-value="bars">Bars</button><button role="menuitemradio" data-value="orb">Orb</button><button role="menuitemradio" data-value="particles">Particles</button><button role="menuitemradio" data-value="random">Morphing Forms</button><button role="menuitemradio" data-value="speaker">Neon Wormhole</button><button role="menuitemradio" data-value="exc3">EXC3 Motion</button><button role="menuitemradio" data-value="impulse">Bass Impulse</button><button role="menuitemradio" data-value="custom">Live Shader</button><button role="menuitemradio" data-value="aura">Album Aura</button></div></div>
     </section>
-    <button id="dock-peek" title="Show controls (H)" aria-label="Show controls">afterimage <span>&#8593; <kbd>H</kbd></span></button>
+    <button id="dock-peek" title="Show controls (H)" aria-label="Show controls"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg> Show controls <kbd>H</kbd></button>
   </div>
   <div id="hint" role="status"></div>
   <script type="module" src="app.js"></script>

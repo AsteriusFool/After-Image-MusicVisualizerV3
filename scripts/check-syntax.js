@@ -23,6 +23,7 @@ const FILES = [
   'renderer/visualizer.js',
   'renderer/app.js',
   'renderer/ui.js',
+  'renderer/previews.js',
   'renderer/exc3-typography.js',
   'renderer/viz/exc3.js',
   'renderer/shaders/exc3.glsl.js',

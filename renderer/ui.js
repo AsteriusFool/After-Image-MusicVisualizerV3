@@ -8,6 +8,7 @@
  * app.js supplies callbacks and calls react() once per frame with analyser data.
  */
 
+import { drawPreviews } from './previews.js';
 import { THEMES } from './visualizer.js';
 import { loadLibrary, addShader, removeShader, renameShader, saveLastSource } from './shader-library.js';
 
@@ -64,6 +65,7 @@ export class DockUI {
     this._wireSource();
     this._wirePlayPause();
     this._wireMenus();
+    drawPreviews();
     this._wirePresets();
     this._wireSlider();
     this._wireWindow();
@@ -167,7 +169,7 @@ export class DockUI {
   setSectionTag(section) {
     if (!this._sectionTag || section === this._lastSection) return;
     this._lastSection = section;
-    this._sectionTag.textContent = section ? `· ${section.toUpperCase()}` : '';
+    this._sectionTag.textContent = section ? section.toUpperCase() : '';
   }
 
   /** Toggles the recording indicator on the REC button. */
@@ -327,6 +329,9 @@ export class DockUI {
         const selected = btn.dataset.preset === value;
         btn.setAttribute('aria-pressed', String(selected));
         if (selected) {
+          if (btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+            btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+          }
           document.getElementById('stage-number').textContent = String(index + 1).padStart(2, '0');
           document.getElementById('stage-name').textContent = btn.dataset.label;
           document.getElementById('stage-description').textContent = btn.dataset.description;
@@ -367,7 +372,7 @@ export class DockUI {
     const el = this._sensEl;
     const pct = (el.value - el.min) / (el.max - el.min) * 100;
     el.style.setProperty('--fill', pct.toFixed(1) + '%');
-    this._sensVal.innerHTML = parseFloat(el.value).toFixed(1) + '&times;';
+    this._sensVal.innerHTML = parseFloat(el.value).toFixed(2).replace(/0$/, '') + '&times;';
   }
 
   _wireWindow() {
@@ -377,7 +382,8 @@ export class DockUI {
     document.getElementById('btn-close')    ?.addEventListener('click', () => api?.windowClose());
     document.getElementById('btn-fullscreen')?.addEventListener('click', () => this._toggleFullscreen());
 
-    if (!api) document.getElementById('chrome-zone').style.display = 'none';
+    document.getElementById('chrome-zone').hidden = !api;
+    document.getElementById('spotify-connect').hidden = !api?.spotifyConnect;
 
     // Hide the custom titlebar once truly fullscreen, on either path: native OS
     // fullscreen in Electron (no DOM signal of its own — main process tells us),
@@ -585,16 +591,17 @@ export class DockUI {
 
     const activity = () => this._markActivity();
     window.addEventListener('mousemove', activity);
-    this._root.addEventListener('focusin', activity);
+    window.addEventListener('focusin', activity);
     window.addEventListener('mousedown', activity);
     window.addEventListener('wheel', activity, { passive: true });
     this._root.addEventListener('mouseenter', () => { clearTimeout(this._idleTimer); });
     this._root.addEventListener('mouseleave', () => this._scheduleIdle());
+    document.querySelector('.window-tools').addEventListener('mouseleave', () => this._scheduleIdle());
   }
 
   _wireKeyboard() {
     window.addEventListener('keydown', e => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       switch (e.key.toLowerCase()) {
         case 'h':
           this._setCollapsed(!this._collapsed);
@@ -620,7 +627,7 @@ export class DockUI {
           const step = e.key === ']' ? 0.15 : -0.15;
           this._sensEl.value = Math.min(4, Math.max(0.1, this.sensitivity + step)).toFixed(2);
           this._syncSlider();
-          this._flashHint(`Sensitivity · <b>${this.sensitivity.toFixed(1)}×</b>`);
+          this._flashHint(`Sensitivity · <b>${this.sensitivity.toFixed(2).replace(/0$/, '')}×</b>`);
           break;
         }
         default:
@@ -659,7 +666,7 @@ export class DockUI {
     clearTimeout(this._idleTimer);
     if (!this._audioLive || this._collapsed || this._openMenu) return;
     this._idleTimer = setTimeout(() => {
-      if (this._root.matches(':hover') || this._root.contains(document.activeElement) || this._openMenu) return;
+      if (document.querySelector('#dock:hover, #dock :focus-visible, .window-tools:hover, .window-tools :focus-visible') || this._openMenu) return;
       this._idle = true;
       this._applyVisibility();
       document.body.classList.add('cursor-hidden');
@@ -670,6 +677,7 @@ export class DockUI {
     const hidden = this._collapsed || this._idle;
     this._root.dataset.hidden = String(hidden);
     this._root.inert = hidden;
+    document.querySelector('.masthead').inert = hidden;
     document.body.classList.toggle('controls-hidden', hidden);
   }
 
