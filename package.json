@@ -6,7 +6,7 @@
   "scripts": {
     "start": "electron .",
     "web": "node server.js",
-    "test": "node scripts/check-syntax.js",
+    "test": "node scripts/check-syntax.js && node --test scripts/token-store.test.js",
     "postinstall": "node scripts/postinstall.js",
     "dev": "set NODE_ENV=development&& electron .",
     "build": "electron-builder --win"
@@ -15,8 +15,8 @@
     "three": "0.160.0"
   },
   "devDependencies": {
-    "electron": "^43.4.1",
-    "electron-builder": "^26.15.3"
+    "electron": "^43.10.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.musicvisualizer.app",
@@ -37,6 +37,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "spotify-auth.js",
+      "token-store.js",
       "renderer/**/*",
       "!node_modules/**/*"
     ]

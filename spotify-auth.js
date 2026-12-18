@@ -38,7 +38,7 @@ const REDIRECT_URI = `http://127.0.0.1:${REDIRECT_PORT}/callback`;
 const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const AUTH_TIMEOUT_MS = 120000;
 
-let cachedTokens = null; // { accessToken, refreshToken, expiresAt }
+const tokenStore = require('./token-store')(tokenFilePath, safeStorage);
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({
@@ -74,13 +74,6 @@ function tokenFilePath() {
   return path.join(app.getPath('userData'), 'spotify-tokens.json');
 }
 
-/**
- * Tokens are encrypted at rest with Electron's `safeStorage` (OS keychain —
- * DPAPI on Windows, Keychain on macOS, libsecret on Linux) so a plain
- * filesystem read of userData doesn't hand over a working Spotify session.
- * Falls back to plaintext only on the rare platform where OS encryption
- * isn't available (e.g. a Linux box with no secret-service running).
- */
 function saveTokens(tokenResponse, fallbackRefreshToken) {
   const data = {
     accessToken: tokenResponse.access_token,
@@ -88,52 +81,8 @@ function saveTokens(tokenResponse, fallbackRefreshToken) {
     // Refresh a little early so a request never races an expiring token.
     expiresAt: Date.now() + (tokenResponse.expires_in * 1000) - 30000,
   };
-  try {
-    fs.mkdirSync(path.dirname(tokenFilePath()), { recursive: true });
-    const json = JSON.stringify(data);
-    if (safeStorage.isEncryptionAvailable()) {
-      fs.writeFileSync(tokenFilePath(), safeStorage.encryptString(json));
-    } else {
-      fs.writeFileSync(tokenFilePath(), json, 'utf8');
-    }
-  } catch (err) {
-    console.error('[spotify-auth] failed to persist tokens:', err.message);
-  }
-  cachedTokens = data;
+  tokenStore.save(data);
   return data;
-}
-
-function loadPersistedTokens() {
-  let raw;
-  try {
-    raw = fs.readFileSync(tokenFilePath());
-  } catch (_) {
-    return null;
-  }
-  if (safeStorage.isEncryptionAvailable()) {
-    try {
-      return JSON.parse(safeStorage.decryptString(raw));
-    } catch (_) {
-      // Not encrypted yet (older plaintext file, or unrelated content) —
-      // fall through and try reading it as plain JSON, then migrate below.
-    }
-  }
-  try {
-    const legacy = JSON.parse(raw.toString('utf8'));
-    if (safeStorage.isEncryptionAvailable()) {
-      // Silently upgrade a pre-existing plaintext token file to encrypted
-      // storage the next time it's read.
-      try { fs.writeFileSync(tokenFilePath(), safeStorage.encryptString(JSON.stringify(legacy))); } catch (_) {}
-    }
-    return legacy;
-  } catch (_) {
-    return null;
-  }
-}
-
-function clearPersistedTokens() {
-  cachedTokens = null;
-  try { fs.unlinkSync(tokenFilePath()); } catch (_) {}
 }
 
 /**
@@ -220,10 +169,9 @@ async function refreshAccessToken(clientId, refreshToken) {
 
 /** Returns a currently-valid access token, refreshing it first if needed, or null if never connected. */
 async function getValidAccessToken(clientId) {
-  const tokens = cachedTokens || loadPersistedTokens();
+  const tokens = tokenStore.load();
   if (!tokens) return null;
   if (Date.now() < tokens.expiresAt) {
-    cachedTokens = tokens;
     return tokens.accessToken;
   }
   const refreshed = await refreshAccessToken(clientId, tokens.refreshToken);
@@ -323,13 +271,13 @@ async function connect() {
 }
 
 function disconnect() {
-  clearPersistedTokens();
+  tokenStore.clear();
 }
 
 function getStatus() {
   return {
     configured: !!loadClientId(),
-    connected: !!(cachedTokens || loadPersistedTokens()),
+    connected: !!tokenStore.load(),
   };
 }
 
